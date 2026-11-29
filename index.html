@@ -267,6 +267,81 @@ nav a:hover, nav a.active { background: #eff6ff; color: var(--primary); }
     padding: 10px !important; 
   }
 }
+ /* ---------- Cookie Consent Banner ---------- */
+.cookie-banner {
+    position: fixed;
+    bottom: -150px; /* මුලින්ම සඟවා තබයි */
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    z-index: 9999;
+    transition: bottom 0.5s ease-in-out;
+    border-top: 2px solid var(--primary);
+}
+.cookie-banner.show {
+    bottom: 0; /* පෙන්වන විට */
+}
+.cookie-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+    min-width: 250px;
+}
+.cookie-icon {
+    font-size: 28px;
+}
+.cookie-content p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+}
+.cookie-content a {
+    color: var(--primary);
+    font-weight: bold;
+    text-decoration: underline;
+}
+.cookie-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+.btn-accept {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    transition: background 0.2s;
+    font-family: inherit;
+}
+.btn-accept:hover {
+    background: var(--primary-dark);
+}
+@media (max-width: 700px) {
+    .cookie-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px;
+    }
+    .cookie-buttons {
+        width: 100%;
+        margin-top: 15px;
+    }
+    .btn-accept {
+        width: 100%;
+    }
+}
 </style>
  <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SY0QCKC60K"></script>
@@ -2221,6 +2296,30 @@ window.addEventListener('resize', () => {
   clearTimeout(envResizeTimer);
   envResizeTimer = setTimeout(() => { if (document.getElementById('envelope').classList.contains('active')) renderEnvelopes(); }, 200);
 });
+ /* ========== COOKIE CONSENT ========== */
+function acceptCookies() {
+  localStorage.setItem('cookieConsent', 'accepted');
+  document.getElementById('cookie-banner').classList.remove('show');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // අමුත්තා කලින් Accept කරලා නැත්නම් විතරක් බැනර් එක පෙන්වන්න
+  if (!localStorage.getItem('cookieConsent')) {
+    setTimeout(() => {
+      document.getElementById('cookie-banner').classList.add('show');
+    }, 1500); // පිටුව ලෝඩ් වෙලා තත්පර 1.5කට පස්සේ ලස්සනට එළියට එනවා
+  }
+});
 </script>
+ <!-- ===== COOKIE CONSENT BANNER ===== -->
+<div id="cookie-banner" class="cookie-banner">
+  <div class="cookie-content">
+    <span class="cookie-icon">🍪</span>
+    <p>We use cookies to improve your experience, analyze site traffic, and serve personalized ads. By continuing to use our site, you consent to our <a href="#privacy" onclick="showPage('privacy');return false;">Privacy Policy</a>.</p>
+  </div>
+  <div class="cookie-buttons">
+    <button class="btn-accept" onclick="acceptCookies()">Accept All</button>
+  </div>
+</div>
 </body>
 </html>
