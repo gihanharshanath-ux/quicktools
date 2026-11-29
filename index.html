@@ -879,25 +879,24 @@ body.dark-mode .theme-toggle:hover { background: #334155; }
     <p class="sub" style="margin-bottom: 20px;">Everything runs in your browser — your images never leave your device.</p>
 
     <label class="drop-zone" id="drop">
-      <input type="file" id="file" accept="image/*">
+      <input type="file" id="fileInput" accept="image/*">
       <p><strong>Drag &amp; drop an image here</strong></p>
       <p><small>or click to browse (JPG, PNG, WebP)</small></p>
     </label>
 
     <div class="previews hidden" id="previews">
-      <div class="preview-box"><span class="label">Original</span><img id="original"></div>
-      <div class="preview-box"><span class="label">Background removed</span><img id="result"></div>
+      <div class="preview-box"><span class="label">Original</span><img id="originalImg"></div>
+      <div class="preview-box"><span class="label">Background removed</span><img id="resultImg"></div>
     </div>
 
     <div class="actions hidden" id="actions">
-      <button class="btn btn-secondary" id="reset">Reset</button>
-      <button class="btn" id="download" disabled>Download PNG</button>
+      <button class="btn btn-secondary" id="resetBtn">Reset</button>
+      <button class="btn" id="downloadBtn" disabled>Download PNG</button>
     </div>
 
     <div class="status" id="status" style="text-align:center; margin-top:16px; font-weight:500;"></div>
   </div>
 </section>
-<!-- ===== BLOG ===== -->
 <!-- ===== BLOG ===== -->
 <section id="blog" class="page">
   <div class="panel">
@@ -2386,52 +2385,62 @@ document.addEventListener('DOMContentLoaded', () => {
     <button class="btn-accept" onclick="acceptCookies()">Accept All</button>
   </div>
 </div>
- <!-- Background Remover Script -->
+<!-- Background Remover Script -->
 <script type="module">
 import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
 
-const drop = document.getElementById('drop');
-const fileInput = document.getElementById('file');
+// අලුත් ID එක්ක මෙවලම් ටික අල්ලගන්නවා
+const dropZone = document.getElementById('drop');
+const fileInput = document.getElementById('fileInput');
 const previews = document.getElementById('previews');
 const actions = document.getElementById('actions');
-const originalImg = document.getElementById('original');
-const resultImg = document.getElementById('result');
-const downloadBtn = document.getElementById('download');
-const resetBtn = document.getElementById('reset');
+const originalImg = document.getElementById('originalImg');
+const resultImg = document.getElementById('resultImg');
+const downloadBtn = document.getElementById('downloadBtn');
+const resetBtn = document.getElementById('resetBtn');
 const statusEl = document.getElementById('status');
 
 let originalUrl, resultUrl;
 
-if (drop) {
-    ['dragenter','dragover'].forEach(e => drop.addEventListener(e, ev => {
-      ev.preventDefault(); drop.classList.add('over');
+if (dropZone && fileInput) {
+    // Drag and Drop
+    ['dragenter','dragover'].forEach(e => dropZone.addEventListener(e, ev => {
+      ev.preventDefault(); dropZone.classList.add('over');
     }));
-    ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => {
-      ev.preventDefault(); drop.classList.remove('over');
+    ['dragleave','drop'].forEach(e => dropZone.addEventListener(e, ev => {
+      ev.preventDefault(); dropZone.classList.remove('over');
     }));
-    drop.addEventListener('drop', ev => {
+    
+    dropZone.addEventListener('drop', ev => {
       const f = ev.dataTransfer.files[0];
-      if (f?.type.startsWith('image/')) handleFile(f);
+      if (f && f.type.startsWith('image/')) handleFile(f);
     });
     
+    // File Input Click
     fileInput.addEventListener('change', () => {
-      if (fileInput.files[0]) handleFile(fileInput.files[0]);
+      if (fileInput.files.length > 0) {
+          handleFile(fileInput.files[0]);
+      }
     });
 }
 
 async function handleFile(file) {
+  // Reset previous images
   if (originalUrl) URL.revokeObjectURL(originalUrl);
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = null;
 
+  // Show previews
   originalUrl = URL.createObjectURL(file);
   originalImg.src = originalUrl;
   resultImg.src = '';
   previews.classList.remove('hidden');
   actions.classList.remove('hidden');
+  
+  // UI updates
   downloadBtn.disabled = true;
-  drop.classList.add('hidden');
-  statusEl.innerHTML = '<span class="spinner"></span> Downloading AI model on first run (~40MB)...';
+  dropZone.classList.add('hidden');
+  statusEl.innerHTML = '<span class="spinner"></span> Downloading AI model (first time only)...';
 
   try {
     const blob = await removeBackground(file, {
@@ -2440,12 +2449,13 @@ async function handleFile(file) {
           `<span class="spinner"></span> Processing: ${Math.round(current/total*100)}%`;
       }
     });
+    
     resultUrl = URL.createObjectURL(blob);
     resultImg.src = resultUrl;
     downloadBtn.disabled = false;
     statusEl.textContent = '✅ Done! You can download it now.';
   } catch (err) {
-    console.error(err);
+    console.error("Background Remover Error:", err);
     statusEl.textContent = '❌ Error: ' + err.message;
   }
 }
@@ -2463,10 +2473,11 @@ if (resetBtn) {
       if (originalUrl) URL.revokeObjectURL(originalUrl);
       if (resultUrl) URL.revokeObjectURL(resultUrl);
       originalUrl = resultUrl = null;
+      
       fileInput.value = '';
       previews.classList.add('hidden');
       actions.classList.add('hidden');
-      drop.classList.remove('hidden');
+      dropZone.classList.remove('hidden');
       statusEl.textContent = '';
     });
 }
