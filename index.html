@@ -342,6 +342,42 @@ nav a:hover, nav a.active { background: #eff6ff; color: var(--primary); }
         width: 100%;
     }
 }
+ /* ---------- Dark Mode Styles ---------- */
+body.dark-mode {
+    --bg: #0f172a;      /* පසුබිම (Dark Slate) */
+    --card: #1e293b;    /* පැනල් සහ කාඩ්පත් */
+    --text: #f8fafc;    /* අකුරු (සුදු) */
+    --muted: #94a3b8;   /* අළු පාට අකුරු */
+    --border: #334155;  /* මායිම් */
+    --shadow: 0 4px 6px -1px rgba(0,0,0,.5), 0 2px 4px -2px rgba(0,0,0,.5);
+}
+
+/* අනිත් පොඩි වෙනස්කම් */
+body.dark-mode .calc-buttons button { background: #475569; }
+body.dark-mode .calc-buttons button:hover { background: #64748b; }
+body.dark-mode .preview-box { background: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%) 50% / 20px 20px; }
+body.dark-mode .env-preview-area { background: #1e293b; }
+body.dark-mode .env-sidebar { background: #0f172a; color: #f8fafc; }
+body.dark-mode .env-toolbar { background: #1e293b; color: #f8fafc; border-bottom-color: #334155; }
+body.dark-mode .env-toolbar-group { background: #334155; color: #f8fafc; }
+body.dark-mode .env-sidebar label { color: #f8fafc; }
+body.dark-mode .env-sidebar textarea { background: #1e293b; color: #f8fafc; border-color: #334155; }
+body.dark-mode .env-btn { background: #334155; color: #f8fafc; border-color: #475569; }
+body.dark-mode .env-btn:hover { background: #475569; }
+body.dark-mode .btn-secondary { background: #334155; color: #f8fafc; }
+body.dark-mode .btn-secondary:hover { background: #475569; }
+body.dark-mode .result-box { background: #1e293b; border-color: #334155; color: #f8fafc; }
+body.dark-mode .ad-slot { background: #1e293b; border-color: #334155; }
+body.dark-mode .dropdown-content { background: #1e293b; }
+body.dark-mode .dropdown-content a:hover { background-color: #334155; }
+
+/* බට්න් එකේ පෙනුම */
+.theme-toggle {
+    background: none; border: none; font-size: 1.2rem; cursor: pointer; 
+    padding: 8px; border-radius: 8px; transition: background 0.2s; margin-left: 10px;
+}
+.theme-toggle:hover { background: #eff6ff; }
+body.dark-mode .theme-toggle:hover { background: #334155; }
 </style>
  <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SY0QCKC60K"></script>
@@ -378,6 +414,9 @@ nav a:hover, nav a.active { background: #eff6ff; color: var(--primary); }
         <li><a href="#blog" data-page="blog">Blog</a></li>
         <li><a href="#about" data-page="about">About</a></li>
         <li><a href="#contact" data-page="contact">Contact</a></li>
+               <li style="display:flex; align-items:center;">
+          <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">🌙</button>
+        </li>
       </ul>
     </nav>
   </div>
@@ -2308,6 +2347,32 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       document.getElementById('cookie-banner').classList.add('show');
     }, 1500); // පිටුව ලෝඩ් වෙලා තත්පර 1.5කට පස්සේ ලස්සනට එළියට එනවා
+  }
+});
+ /* ========== DARK MODE TOGGLE ========== */
+function toggleTheme() {
+  document.body.classList.toggle('dark-mode');
+  const themeToggle = document.getElementById('theme-toggle');
+  
+  if (document.body.classList.contains('dark-mode')) {
+    themeToggle.textContent = '☀️'; // හිරු අයිකනය
+    localStorage.setItem('theme', 'dark');
+  } else {
+    themeToggle.textContent = '🌙'; // හඳ අයිකනය
+    localStorage.setItem('theme', 'light');
+  }
+}
+
+// පිටුව ලෝඩ් වෙද්දි කලින් තෝරාගත් තේමාව ලෝඩ් කරන්න
+document.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('theme');
+  const themeToggle = document.getElementById('theme-toggle');
+  
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark-mode');
+    if(themeToggle) themeToggle.textContent = '☀️';
+  } else {
+    if(themeToggle) themeToggle.textContent = '🌙';
   }
 });
 </script>
